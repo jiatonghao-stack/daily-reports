@@ -74,13 +74,13 @@ WEEKDAY_WORKFLOW_THEMES: dict[int, tuple[str, str]] = {
 
 # 按日期轮换挖掘的垂直细分工具关键词，保证每天都有不同领域的黑马项目涌现
 ROTATING_NICHE_QUERIES: list[tuple[str, str]] = [
-    ('(pdf OR ocr OR markdown OR spreadsheet OR document) (ai OR llm OR mcp OR skill)', "📄 智能文档与数据提取神器"),
-    ('(browser-use OR playwright OR scraper OR crawl OR automation) (agent OR mcp OR skill)', "🌐 浏览器与跨软件自动化工具"),
-    ('(diagram OR chart OR slide OR ui OR frontend OR design) (ai OR skill OR mcp OR agent)', "🎨 智能设计与可视化工具"),
-    ('(security OR audit OR test OR debug OR sre OR review) (agent OR skill OR claude OR mcp)', "🛡️ 安全审计与研发提效 Skill"),
-    ('(memory OR rag OR graph OR database OR sql) (agent OR mcp OR llm)', "🧠 Agent 记忆、知识图谱与数据底座"),
-    ('(terminal OR cli OR tui OR dotfiles OR shell) (ai OR agent OR llm OR codex)', "⌨️ 极客终端 AI 命令行工具"),
-    ('(research OR paper OR finance OR trading OR workflow) (agent OR skill OR mcp)', "📊 深度研究与自动化工作流工具"),
+    ('pdf ai OR ocr llm', "📄 智能文档与数据提取神器"),
+    ('browser-use OR playwright mcp', "🌐 浏览器与跨软件自动化工具"),
+    ('diagram ai OR svg agent', "🎨 智能设计与可视化工具"),
+    ('security skill OR audit agent', "🛡️ 安全审计与研发提效 Skill"),
+    ('rag agent OR memory mcp', "🧠 Agent 记忆、知识图谱与数据底座"),
+    ('cli agent OR tui llm', "⌨️ 极客终端 AI 命令行工具"),
+    ('research agent OR workflow mcp', "📊 深度研究与自动化工作流工具"),
 ]
 
 
@@ -290,57 +290,52 @@ def collect_candidates(now_bj: dt.datetime, seen_repos: set[str]) -> list[dict[s
     niche_q1, niche_cat1 = ROTATING_NICHE_QUERIES[day_idx % len(ROTATING_NICHE_QUERIES)]
     niche_q2, niche_cat2 = ROTATING_NICHE_QUERIES[(day_idx + 3) % len(ROTATING_NICHE_QUERIES)]
 
+    # 注意：GitHub REST Search API 限制单条查询最多不超过 5 个布尔运算符（AND/OR/NOT），保持每条精简无嵌套括号
     search_tasks: list[tuple[str, str, int, int, str]] = [
-        # 1. 近 3 周内新创建的 AI Skill / SKILL.md / Claude & Cursor & Codex Skills
         (
-            f'("agent-skills" OR "claude-skills" OR "ai-skills" OR "SKILL.md" OR "codex-skills" OR "cursor-skills" OR "agent skill") created:>={d21} stars:>=10',
+            f'"SKILL.md" OR topic:agent-skills OR topic:claude-skills created:>={d21} stars:>=8',
             "🧩 新锐 AI Skill 技能包",
             56,
             25,
             "stars",
         ),
-        # 2. 近 48 小时刚刚更新的活跃中小体量 AI Skill（按最新更新排序，挖出刚冒头的宝藏 Skill）
         (
-            f'("SKILL.md" OR "claude-skill" OR "agent-skill" OR "cursor-rules" OR "mcp-server") pushed:>={d2} stars:20..3500',
-            "⚡ 最新活跃 AI Skill 与 MCP",
-            52,
+            f'"SKILL.md" OR claude-skill OR cursor-skills pushed:>={d2} stars:15..4000',
+            "⚡ 最新活跃 AI Skill",
+            54,
             25,
             "updated",
         ),
-        # 3. 近 21 天新诞生的 MCP Server 插件
         (
-            f'("mcp-server" OR "model-context-protocol" OR mcp) (ai OR agent OR claude OR cursor OR llm) created:>={d21} stars:>=12',
+            f'topic:mcp-server OR mcp-server created:>={d21} stars:>=12',
             "🔌 新晋 MCP 工具插件",
             53,
             25,
             "stars",
         ),
-        # 4. 近 3 天刚刚诞生就快速涨星的全新 AI 黑马工具
         (
-            f'(ai OR llm OR agent OR rag OR multimodal OR workflow OR coding) created:>={d3} stars:>=15',
+            f'topic:ai-agent OR llm OR agent created:>={d3} stars:>=15',
             "🔥 72h 全新诞生 AI 黑马",
             57,
             25,
             "stars",
         ),
-        # 5. 近 7 天新诞生的高热 AI 实用工具
         (
-            f'(ai OR llm OR agent OR automation OR browser OR prompt OR voice) created:{d7}..{d3} stars:>=25',
+            f'topic:ai OR agent OR rag created:{d7}..{d3} stars:>=25',
             "🚀 本周新晋实用 AI 工具",
             50,
             25,
             "stars",
         ),
-        # 6 & 7. 每日轮换两个垂直细分实用方向（限定中小星级区间避开万年常青老树）
         (
-            f"{niche_q1} pushed:>={d3} stars:40..6000",
+            f"{niche_q1} pushed:>={d3} stars:35..6000",
             niche_cat1,
             48,
             20,
             "stars",
         ),
         (
-            f"{niche_q2} pushed:>={d3} stars:40..6000",
+            f"{niche_q2} pushed:>={d3} stars:35..6000",
             niche_cat2,
             47,
             20,
